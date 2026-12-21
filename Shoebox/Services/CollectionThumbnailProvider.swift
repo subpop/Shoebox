@@ -47,6 +47,9 @@ class CollectionThumbnailProvider: ObservableObject {
         /// Whether the app was locked when this entry was created.
         /// Used to invalidate favorites samples on lock/unlock transitions.
         var wasLocked: Bool = false
+        var favoriteIDs: Set<String>? = nil
+        var sourceCollections: [PhotoCollection]? = nil
+        var visiblePhotoCount: Int? = nil
     }
 
     private var cache: [UUID: CacheEntry] = [:]
@@ -84,45 +87,79 @@ class CollectionThumbnailProvider: ObservableObject {
         return samples
     }
 
-    /// Returns up to `maxSampleCount` sample photos from the user's favorites.
-    /// When the app is locked, photos from password-protected collections are
-    /// excluded so they don't leak into the Favorites collage.
+    /// Counts favorited photos that are currently discoverable in accessible collections.
+    /// When locked, password-protected collections are excluded from the count.
+    func favoriteCount(
+        forFavoriteIDs favoriteIDs: Set<String>,
+        using manager: CollectionManager
+    ) -> Int {
+        favoritesEntry(for: favoriteIDs, using: manager).visiblePhotoCount ?? 0
+    }
+
     func samples(
         forFavoriteIDs favoriteIDs: Set<String>,
         using manager: CollectionManager
     ) -> [SamplePhoto] {
+        let entry = favoritesEntry(for: favoriteIDs, using: manager)
+        return entry.samples
+    }
+
+    private func favoritesEntry(
+        for favoriteIDs: Set<String>,
+        using manager: CollectionManager
+    ) -> CacheEntry {
         let cacheID = CollectionManager.favoritesCollectionID
         let locked = manager.isLocked
 
         if let entry = cache[cacheID],
-           entry.photoCount == favoriteIDs.count,
+           entry.favoriteIDs == favoriteIDs,
+           entry.sourceCollections == manager.collections,
            entry.wasLocked == locked {
-            return entry.samples
+            return entry
         }
 
-        // When locked, skip password-protected collections so their photos
-        // don't appear in the Favorites collage.
+        if favoriteIDs.isEmpty {
+            let entry = CacheEntry(
+                samples: [],
+                photoCount: 0,
+                wasLocked: locked,
+                favoriteIDs: favoriteIDs,
+                sourceCollections: manager.collections,
+                visiblePhotoCount: 0
+            )
+            cache[cacheID] = entry
+            computeFocusPoints(for: cacheID, urls: [])
+            return entry
+        }
+
+        // Only count photos currently discoverable in collections the user can access.
         let sources = locked
             ? manager.startAccessingUnprotected()
             : manager.startAccessingAll()
-        var favoriteURLs: [URL] = []
+        var favoriteURLsByID: [String: URL] = [:]
 
         for source in sources {
             let urls = ShoeboxKit.imageURLs(in: source.url, recursive: source.recursive)
-            let matching = urls.filter { favoriteIDs.contains($0.absoluteString) }
-            favoriteURLs.append(contentsOf: matching)
+            for url in urls where favoriteIDs.contains(url.absoluteString) {
+                favoriteURLsByID[url.absoluteString] = url
+            }
         }
 
+        let favoriteURLs = Array(favoriteURLsByID.values)
         let sampleURLs = Self.spreadSample(from: favoriteURLs, count: Self.maxSampleCount)
         let samples = sampleURLs.map { SamplePhoto(url: $0) }
-
-        var entry = CacheEntry(samples: samples, photoCount: favoriteIDs.count)
-        entry.wasLocked = locked
+        let entry = CacheEntry(
+            samples: samples,
+            photoCount: favoriteURLs.count,
+            wasLocked: locked,
+            favoriteIDs: favoriteIDs,
+            sourceCollections: manager.collections,
+            visiblePhotoCount: favoriteURLs.count
+        )
         cache[cacheID] = entry
-
         computeFocusPoints(for: cacheID, urls: sampleURLs)
 
-        return samples
+        return entry
     }
 
     /// Invalidates the cached sample for a specific collection.

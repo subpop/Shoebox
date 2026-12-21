@@ -65,8 +65,10 @@ class PhotoLoader: ObservableObject {
             if Task.isCancelled { return }
 
             // Flatten immutably and sort before hopping to the main actor.
-            let combined = perSourceResults.flatMap { $0 }
-                .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+            let combined = Dictionary(
+                perSourceResults.flatMap { $0 }.map { ($0.id, $0) },
+                uniquingKeysWith: { first, _ in first }
+            ).values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
 
             photos = combined
             isLoading = false

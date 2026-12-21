@@ -138,7 +138,15 @@ struct SidebarView: View {
     private var listContent: some View {
         List(selection: $selection) {
             Section {
-                SidebarRow(icon: "heart.fill", iconColor: .pink, title: "Favorites", count: favoritesManager.count)
+                SidebarRow(
+                    icon: "heart.fill",
+                    iconColor: .pink,
+                    title: "Favorites",
+                    count: thumbnailProvider.favoriteCount(
+                        forFavoriteIDs: favoritesManager.favoriteIDs,
+                        using: collectionManager
+                    )
+                )
                     .tag(CollectionManager.favoritesCollectionID)
             }
 
@@ -201,7 +209,10 @@ struct SidebarView: View {
                 // Favorites tile
                 SidebarTileView(
                     title: "Favorites",
-                    count: favoritesManager.count,
+                    count: thumbnailProvider.favoriteCount(
+                        forFavoriteIDs: favoritesManager.favoriteIDs,
+                        using: collectionManager
+                    ),
                     samples: thumbnailProvider.samples(
                         forFavoriteIDs: favoritesManager.favoriteIDs,
                         using: collectionManager
