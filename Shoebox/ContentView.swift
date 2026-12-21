@@ -195,9 +195,11 @@ struct ContentView: View {
         }
 
         ToolbarItemGroup(placement: .primaryAction) {
-            lockToggleButton
-                .disabled(collectionManager.isFavoritesSelected)
-            removeLockButton
+            if selectedPhoto == nil {
+                lockToggleButton
+                    .disabled(collectionManager.isFavoritesSelected)
+                removeLockButton
+            }
 
             if selectedPhoto == nil, !showingSlideshow, !(collectionManager.isSelectedCollectionPasswordProtected && collectionManager.isLocked), !filteredPhotos.isEmpty {
                 Button {
