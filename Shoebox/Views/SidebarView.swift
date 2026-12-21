@@ -38,19 +38,11 @@ struct SidebarView: View {
         .frame(minWidth: 220)
         .toolbar {
             ToolbarItemGroup(placement: .automatic) {
-                displayModeToggle
-                sortMenu
-            }
-        }
-        .safeAreaBar(edge: .bottom) {
-            HStack {
                 Button(action: openFolder) {
                     Label("Add Folder", systemImage: "folder.badge.plus")
                 }
-                .buttonStyle(.borderless)
-                .padding(12)
-
-                Spacer()
+                displayModeToggle
+                sortMenu
             }
         }
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in
