@@ -117,18 +117,11 @@ struct PhotoGridView: View {
                         .overlay(alignment: .topTrailing) {
                             favoriteOverlay(for: photo)
                         }
-                        .overlay(
-                            ConcentricRectangle()
-                                .stroke(
-                                    hoveredPhoto == photo ? Color.accentColor : Color.clear,
-                                    lineWidth: 3
-                                )
-                        )
                         .shadow(
                             color: .black.opacity(hoveredPhoto == photo ? 0.25 : 0.08),
                             radius: hoveredPhoto == photo ? 6 : 2
                         )
-                        .scaleEffect(hoveredPhoto == photo ? 1.03 : 1.0)
+                        .scaleEffect(hoveredPhoto == photo ? 1.05 : 1.0)
                         .animation(.easeInOut(duration: 0.15), value: hoveredPhoto?.id)
                         .onHover { isHovered in
                             hoveredPhoto = isHovered ? photo : nil
