@@ -54,6 +54,7 @@ struct ContentView: View {
 
     var body: some View {
         navigationContent
+            .focusedSceneValue(\.globalLockToggleAction) { toggleGlobalLock() }
             .onAppear { handleOnAppear() }
             .onChange(of: selectedPhoto) { _, newValue in
                 if let photo = newValue {
@@ -277,6 +278,15 @@ struct ContentView: View {
                 Label("Remove Lock", systemImage: "lock.slash")
             }
             .help("Remove Lock from This Collection")
+        }
+    }
+
+    private func toggleGlobalLock() {
+        guard collectionManager.hasAnyLockedCollections else { return }
+        if collectionManager.isLocked {
+            triggerUnlock()
+        } else {
+            collectionManager.lock()
         }
     }
 

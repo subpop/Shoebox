@@ -39,6 +39,7 @@ struct ShoeboxApp: App {
                 .keyboardShortcut("o")
             }
             SidebarCommands()
+            CollectionLockCommands(collectionManager: collectionManager)
             CommandGroup(after: .singleWindowList) {
                 Button("Shoebox", systemImage: "macwindow") {
                     if let window = NSApplication.shared.windows.first(where: { $0.canBecomeMain }) {
@@ -63,6 +64,32 @@ struct ShoeboxApp: App {
             SettingsView()
                 .environmentObject(collectionManager)
         }
+    }
+}
+
+private struct CollectionLockCommands: Commands {
+    @ObservedObject var collectionManager: CollectionManager
+    @FocusedValue(\.globalLockToggleAction) private var globalLockToggleAction
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button(collectionManager.isLocked ? "Unlock All Collections" : "Lock All Collections") {
+                globalLockToggleAction?()
+            }
+            .keyboardShortcut("l", modifiers: [.command, .shift])
+            .disabled(!collectionManager.hasAnyLockedCollections || globalLockToggleAction == nil)
+        }
+    }
+}
+
+private struct GlobalLockToggleActionKey: FocusedValueKey {
+    typealias Value = () -> Void
+}
+
+extension FocusedValues {
+    var globalLockToggleAction: (() -> Void)? {
+        get { self[GlobalLockToggleActionKey.self] }
+        set { self[GlobalLockToggleActionKey.self] = newValue }
     }
 }
 
