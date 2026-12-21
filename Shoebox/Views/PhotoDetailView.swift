@@ -243,25 +243,14 @@ struct PhotoDetailView: View {
     // MARK: - Image Area
 
     private var imageArea: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
-                ForEach(displayOrder) { photo in
-                    PhotoPageView(
-                        photo: photo,
-                        scale: $scale,
-                        offset: $offset,
-                        minScale: minimumZoomScale,
-                        maxScale: maximumZoomScale
-                    )
-                    .containerRelativeFrame(.horizontal)
-                }
-            }
-            .scrollTargetLayout()
-        }
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $scrolledPhotoID)
-        .scrollDisabled(scale > 1.0)
-        .scrollIndicators(.hidden)
+        PhotoPageView(
+            photo: currentPhoto,
+            scale: $scale,
+            offset: $offset,
+            minScale: minimumZoomScale,
+            maxScale: maximumZoomScale
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: - Detail Overlay
@@ -580,6 +569,17 @@ struct PhotoDetailView: View {
     }
 }
 
+private extension View {
+    @ViewBuilder
+    func diagonalScrollBehavior() -> some View {
+        if #available(macOS 27.3, *) {
+            scrollGestureAxisLock(.disabled)
+        } else {
+            self
+        }
+    }
+}
+
 // MARK: - Photo Page
 
 private struct PhotoPageView: View {
@@ -601,18 +601,23 @@ private struct PhotoPageView: View {
                 let displayWidth = imageSize.width * fitScale * scale
                 let displayHeight = imageSize.height * fitScale * scale
 
-                Image(nsImage: image)
-                    .resizable()
-                    .frame(width: displayWidth, height: displayHeight)
-                    .offset(offset)
-                    .frame(width: viewSize.width, height: viewSize.height)
-                    .gesture(magnificationGesture)
-                    .gesture(dragGesture)
-                    .onChange(of: scale) { _, newValue in
-                        if !isMagnifying {
-                            lastScaleValue = newValue
+                ScrollView([.horizontal, .vertical]) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .frame(width: displayWidth, height: displayHeight)
+                        .offset(offset)
+                        .frame(minWidth: viewSize.width, minHeight: viewSize.height)
+                        .gesture(magnificationGesture)
+                        .gesture(dragGesture)
+                        .onChange(of: scale) { _, newValue in
+                            if !isMagnifying {
+                                lastScaleValue = newValue
+                            }
                         }
-                    }
+                }
+                .scrollDisabled(scale <= 1.0)
+                .diagonalScrollBehavior()
+                .scrollIndicators(.hidden)
             } else {
                 ProgressView()
                     .progressViewStyle(.circular)
