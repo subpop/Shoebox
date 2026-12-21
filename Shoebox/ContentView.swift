@@ -112,7 +112,7 @@ struct ContentView: View {
         .navigationTitle(selectedPhoto == nil ? currentTitle : "")
         .toolbar { windowToolbarContent }
         .frame(minWidth: 800, minHeight: 500)
-        .toolbar(showingSlideshow || (selectedPhoto != nil && !detailChromeVisible) ? .hidden : .automatic, for: .windowToolbar)
+        .toolbar(showingSlideshow ? .hidden : .automatic, for: .windowToolbar)
         .toolbarBackgroundVisibility(selectedPhoto != nil ? .hidden : .automatic, for: .windowToolbar)
     }
 
