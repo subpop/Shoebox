@@ -49,8 +49,12 @@ private struct GeneralSettingsTab: View {
         Form {
             Section("Sidebar Grid") {
                 Picker("Collage Style", selection: $collageGridSize) {
-                    Text("2 \u{00d7} 2").tag(2)
-                    Text("3 \u{00d7} 3").tag(3)
+                    Image(systemName: "square.grid.2x2")
+                        .accessibilityLabel("2 by 2 grid")
+                        .tag(2)
+                    Image(systemName: "square.grid.3x3")
+                        .accessibilityLabel("3 by 3 grid")
+                        .tag(3)
                 }
                 .pickerStyle(.radioGroup)
             }
