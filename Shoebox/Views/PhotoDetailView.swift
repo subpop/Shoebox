@@ -253,7 +253,7 @@ struct PhotoDetailView: View {
                         minScale: minimumZoomScale,
                         maxScale: maximumZoomScale
                     )
-                        .containerRelativeFrame(.horizontal)
+                    .containerRelativeFrame(.horizontal)
                 }
             }
             .scrollTargetLayout()
@@ -483,22 +483,12 @@ struct PhotoDetailView: View {
         guard !displayOrder.isEmpty else { return }
         if slideshowMode {
             let atStart = currentIndex == 0
-            let prevIndex = atStart
-                ? displayOrder.count - 1
-                : currentIndex - 1
-            if atStart {
-                scrolledPhotoID = displayOrder[prevIndex].id
-            } else {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    scrolledPhotoID = displayOrder[prevIndex].id
-                }
-            }
+            let previousIndex = atStart ? displayOrder.count - 1 : currentIndex - 1
+            scrolledPhotoID = displayOrder[previousIndex].id
             if isPlaying { restartTimer() }
         } else {
             guard currentIndex > 0 else { return }
-            withAnimation(.easeInOut(duration: 0.25)) {
-                scrolledPhotoID = displayOrder[currentIndex - 1].id
-            }
+            scrolledPhotoID = displayOrder[currentIndex - 1].id
         }
     }
 
@@ -515,19 +505,11 @@ struct PhotoDetailView: View {
             } else {
                 nextIndex = currentIndex + 1
             }
-            if atEnd {
-                scrolledPhotoID = displayOrder[nextIndex].id
-            } else {
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    scrolledPhotoID = displayOrder[nextIndex].id
-                }
-            }
+            scrolledPhotoID = displayOrder[nextIndex].id
             if isPlaying { restartTimer() }
         } else {
             guard currentIndex < displayOrder.count - 1 else { return }
-            withAnimation(.easeInOut(duration: 0.25)) {
-                scrolledPhotoID = displayOrder[currentIndex + 1].id
-            }
+            scrolledPhotoID = displayOrder[currentIndex + 1].id
         }
     }
 
