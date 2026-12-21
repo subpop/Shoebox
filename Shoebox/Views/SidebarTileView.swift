@@ -58,7 +58,7 @@ struct SidebarTileView: View {
                     .fontWeight(.semibold)
                     .lineLimit(1)
 
-                Text(ShoeboxKit.photoCountLabel(count))
+                Text("^[\(count) photo](inflect: true)")
                     .font(.caption2)
             }
             .foregroundColor(samples.isEmpty ? Color.primary : Color.white)

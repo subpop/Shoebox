@@ -1,0 +1,54 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@" : {
+
+    },
+    "1 minute" : {
+
+    },
+    "5 minutes" : {
+
+    },
+    "5 seconds" : {
+
+    },
+    "10 seconds" : {
+
+    },
+    "15 minutes" : {
+
+    },
+    "30 seconds" : {
+
+    },
+    "Choose which photo collection to display." : {
+
+    },
+    "Collection" : {
+
+    },
+    "Interval" : {
+
+    },
+    "Open Shoebox to\nadd photos" : {
+
+    },
+    "Photo Collection" : {
+
+    },
+    "Select Collection" : {
+
+    },
+    "Shows a rotating slideshow from a photo collection." : {
+
+    },
+    "Slideshow" : {
+
+    },
+    "Slideshow Interval" : {
+
+    }
+  },
+  "version" : "1.3"
+}

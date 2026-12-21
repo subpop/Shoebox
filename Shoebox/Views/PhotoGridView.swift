@@ -57,7 +57,7 @@ struct PhotoGridView: View {
 
     private var toolbar: some View {
         HStack(spacing: 12) {
-            Text(ShoeboxKit.photoCountLabel(photos.count))
+            Text("^[\(photos.count) photo](inflect: true)")
                 .font(.callout)
                 .foregroundStyle(.secondary)
 

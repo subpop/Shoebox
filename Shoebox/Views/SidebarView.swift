@@ -336,7 +336,7 @@ struct SidebarRow: View {
                     .lineLimit(1)
                     .font(.body)
 
-                Text(ShoeboxKit.photoCountLabel(count))
+                Text("^[\(count) photo](inflect: true)")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }

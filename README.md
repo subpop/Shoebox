@@ -27,6 +27,10 @@ A native macOS photo browser built with SwiftUI. Add local folders as "collectio
 
 The app is sandboxed and uses an App Group (`group.net.sub-pop.shoebox`) for sharing data between the main app and the widget. Xcode will provision this automatically when a valid team is configured.
 
+## Localization
+
+The app and slideshow extension use separate String Catalogs for UI and Info.plist strings. English is the development language; Xcode extracts SwiftUI string literals into the catalogs on build. To add another language, add it to the project in Xcode and provide translations in both targets' catalogs.
+
 ## Project Structure
 
 ```

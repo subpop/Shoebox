@@ -19,7 +19,7 @@ enum SidebarDisplayMode: String, CaseIterable, Codable {
     case list
     case grid
 
-    var label: String {
+    var label: LocalizedStringResource {
         switch self {
         case .list: "List"
         case .grid: "Grid"

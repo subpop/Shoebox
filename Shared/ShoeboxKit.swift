@@ -73,10 +73,6 @@ enum ShoeboxKit {
         return decoded
     }
 
-    static func photoCountLabel(_ count: Int) -> String {
-        "\(count) photo\(count == 1 ? "" : "s")"
-    }
-
     /// Enumerates image file URLs in a directory, optionally recursing into subdirectories.
     static func imageURLs(
         in directory: URL,

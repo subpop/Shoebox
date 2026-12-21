@@ -20,7 +20,7 @@ enum CollectionSortCriterion: String, CaseIterable, Codable {
     case dateAdded
     case photoCount
 
-    var label: String {
+    var label: LocalizedStringResource {
         switch self {
         case .manual: "Manual"
         case .name: "Name"
