@@ -47,6 +47,28 @@ struct PhotoDetailView: View {
         return displayOrder.first { $0.id == id }
     }
 
+    private var actualSizeScale: CGFloat {
+        guard let image = currentImage,
+              viewSize.width > 0, viewSize.height > 0 else { return 1.0 }
+        let imageSize: CGSize
+        if let representation = image.representations.first {
+            imageSize = CGSize(width: representation.pixelsWide, height: representation.pixelsHigh)
+        } else {
+            imageSize = image.size
+        }
+        guard imageSize.width > 0, imageSize.height > 0 else { return 1.0 }
+        let fitScale = min(viewSize.width / imageSize.width, viewSize.height / imageSize.height)
+        return fitScale > 0 ? 1.0 / fitScale : 1.0
+    }
+
+    private var minimumZoomScale: CGFloat {
+        min(zoomRange.lowerBound, actualSizeScale)
+    }
+
+    private var maximumZoomScale: CGFloat {
+        max(zoomRange.upperBound, actualSizeScale)
+    }
+
     init(
         photos: [PhotoItem],
         isPresented: Binding<Bool>,
@@ -70,23 +92,6 @@ struct PhotoDetailView: View {
         displayOrder.firstIndex(where: { $0.id == scrolledPhotoID }) ?? 0
     }
 
-    private var containScale: CGFloat {
-        guard let image = currentImage else { return 1.0 }
-        let imageSize: CGSize
-        if let rep = image.representations.first {
-            imageSize = CGSize(width: CGFloat(rep.pixelsWide), height: CGFloat(rep.pixelsHigh))
-        } else {
-            imageSize = image.size
-        }
-        guard imageSize.width > 0, imageSize.height > 0,
-              viewSize.width > 0, viewSize.height > 0 else { return 1.0 }
-        let scaleX = viewSize.width / imageSize.width
-        let scaleY = viewSize.height / imageSize.height
-        let fill = max(scaleX, scaleY)
-        guard fill > 0 else { return 1.0 }
-        return min(scaleX, scaleY) / fill
-    }
-
     private var currentPhoto: PhotoItem {
         let index = currentIndex
         guard index >= 0, index < displayOrder.count else {
@@ -98,7 +103,6 @@ struct PhotoDetailView: View {
     var body: some View {
         ZStack {
             imageArea
-                .ignoresSafeArea()
                 .onGeometryChange(for: CGSize.self, of: { $0.size }) { viewSize = $0 }
 
             if slideshowMode {
@@ -122,7 +126,7 @@ struct PhotoDetailView: View {
                 ToolbarItemGroup(placement: .secondaryAction) {
                     Button {
                         withAnimation(.spring(duration: 0.3)) {
-                            scale = max(zoomRange.lowerBound, scale - zoomStep)
+                            scale = max(minimumZoomScale, scale - zoomStep)
                         }
                     } label: {
                         Label("Zoom Out", systemImage: "minus.magnifyingglass")
@@ -131,17 +135,17 @@ struct PhotoDetailView: View {
 
                     Button {
                         withAnimation(.spring(duration: 0.3)) {
-                            scale = 1.0
+                            scale = actualSizeScale
                             offset = .zero
                         }
                     } label: {
-                        Label("Reset to Fit", systemImage: "1.magnifyingglass")
+                        Label("Actual Size", systemImage: "1.magnifyingglass")
                     }
-                    .help("Reset to Fit")
+                    .help("Display at actual size")
 
                     Button {
                         withAnimation(.spring(duration: 0.3)) {
-                            scale = min(zoomRange.upperBound, scale + zoomStep)
+                            scale = min(maximumZoomScale, scale + zoomStep)
                         }
                     } label: {
                         Label("Zoom In", systemImage: "plus.magnifyingglass")
@@ -150,13 +154,13 @@ struct PhotoDetailView: View {
 
                     Button {
                         withAnimation(.spring(duration: 0.3)) {
-                            scale = containScale
+                            scale = 1.0
                             offset = .zero
                         }
                     } label: {
-                        Label("Show Entire Photo", systemImage: "arrow.down.right.and.arrow.up.left")
+                        Label("Scale to Fit", systemImage: "arrow.up.left.and.arrow.down.right")
                     }
-                    .help("Show Entire Photo")
+                    .help("Scale to Fit")
                 }
 
                 if let photo = detailCurrentPhoto {
@@ -167,10 +171,7 @@ struct PhotoDetailView: View {
                             }
                         } label: {
                             Label("Favorite", systemImage: favoritesManager.isFavorite(photo) ? "heart.fill" : "heart")
-                                .foregroundStyle(
-                                    favoritesManager
-                                        .isFavorite(photo) ? .pink : .primary
-                                )
+                                .foregroundStyle(favoritesManager.isFavorite(photo) ? .pink : .primary)
                         }
                         .help("Favorite")
 
@@ -245,7 +246,13 @@ struct PhotoDetailView: View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 ForEach(displayOrder) { photo in
-                    PhotoPageView(photo: photo, scale: $scale, offset: $offset)
+                    PhotoPageView(
+                        photo: photo,
+                        scale: $scale,
+                        offset: $offset,
+                        minScale: minimumZoomScale,
+                        maxScale: maximumZoomScale
+                    )
                         .containerRelativeFrame(.horizontal)
                 }
             }
@@ -597,8 +604,11 @@ private struct PhotoPageView: View {
     let photo: PhotoItem
     @Binding var scale: CGFloat
     @Binding var offset: CGSize
+    let minScale: CGFloat
+    let maxScale: CGFloat
     @State private var image: NSImage?
     @State private var lastScaleValue: CGFloat = 1.0
+    @State private var isMagnifying = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -616,9 +626,9 @@ private struct PhotoPageView: View {
                     .frame(width: viewSize.width, height: viewSize.height)
                     .gesture(magnificationGesture)
                     .gesture(dragGesture)
-                    .onChange(of: scale) { oldValue, newValue in
-                        if newValue == 1.0 && oldValue != 1.0 {
-                            lastScaleValue = 1.0
+                    .onChange(of: scale) { _, newValue in
+                        if !isMagnifying {
+                            lastScaleValue = newValue
                         }
                     }
             } else {
@@ -648,19 +658,21 @@ private struct PhotoPageView: View {
         guard imageSize.width > 0, imageSize.height > 0 else { return 1.0 }
         let scaleX = viewSize.width / imageSize.width
         let scaleY = viewSize.height / imageSize.height
-        return max(scaleX, scaleY)
+        return min(scaleX, scaleY)
     }
 
     private var magnificationGesture: some Gesture {
         MagnificationGesture()
             .onChanged { value in
+                isMagnifying = true
                 let newScale = lastScaleValue * value
-                scale = max(zoomRange.lowerBound, min(zoomRange.upperBound, newScale))
+                scale = max(minScale, min(maxScale, newScale))
             }
             .onEnded { value in
                 let newScale = lastScaleValue * value
-                scale = max(zoomRange.lowerBound, min(zoomRange.upperBound, newScale))
+                scale = max(minScale, min(maxScale, newScale))
                 lastScaleValue = scale
+                isMagnifying = false
             }
     }
 
