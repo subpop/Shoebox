@@ -46,7 +46,7 @@ class CollectionManager: ObservableObject {
     private let defaults: UserDefaults
     private var accessedURLs: [URL] = []
 
-    private static let sortOrderKey = "collectionSortOrder"
+    private static let sortOrderKey = ShoeboxKit.storageKey("collectionSortOrder")
 
     var selectedCollection: PhotoCollection? {
         collections.first { $0.id == selectedCollectionID }
@@ -315,7 +315,7 @@ class CollectionManager: ObservableObject {
     }
 
     private func loadCollections() {
-        collections = ShoeboxKit.loadCollections()
+        collections = ShoeboxKit.loadCollections(from: defaults)
 
         if let savedID = defaults.string(forKey: ShoeboxKit.selectedCollectionIDKey),
            let uuid = UUID(uuidString: savedID),

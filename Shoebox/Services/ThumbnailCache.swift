@@ -27,7 +27,12 @@ actor ThumbnailCache {
 
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
         let bundleID = Bundle.main.bundleIdentifier ?? "Shoebox"
-        diskCacheURL = caches.appendingPathComponent(bundleID).appendingPathComponent("Thumbnails")
+        #if DEBUG
+        let thumbnailDirectoryName = "Thumbnails-Development"
+        #else
+        let thumbnailDirectoryName = "Thumbnails"
+        #endif
+        diskCacheURL = caches.appendingPathComponent(bundleID).appendingPathComponent(thumbnailDirectoryName)
 
         try? FileManager.default.createDirectory(at: diskCacheURL, withIntermediateDirectories: true)
     }

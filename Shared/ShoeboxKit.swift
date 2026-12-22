@@ -17,14 +17,28 @@ import Foundation
 enum ShoeboxKit {
     /// Resolved from Info.plist; derived from the DEVELOPMENT_TEAM build setting.
     static let appGroupIdentifier = Bundle.main.object(forInfoDictionaryKey: "AppGroupIdentifier") as! String
-    static let collectionsKey = "savedCollections"
-    static let selectedCollectionIDKey = "selectedCollectionID"
-    static let selectedCollectionKey = "selectedWidgetCollection"
-    static let thumbnailsDirectoryName = "WidgetThumbnails"
+    static func storageKey(_ key: String) -> String {
+        #if DEBUG
+        return "development.\(key)"
+        #else
+        return key
+        #endif
+    }
+
+    static let collectionsKey = storageKey("savedCollections")
+    static let selectedCollectionIDKey = storageKey("selectedCollectionID")
+    static let selectedCollectionKey = storageKey("selectedWidgetCollection")
+    static let thumbnailsDirectoryName: String = {
+        #if DEBUG
+        return "WidgetThumbnails-Development"
+        #else
+        return "WidgetThumbnails"
+        #endif
+    }()
     static let focusPointsManifestName = "focus_points.json"
-    static let favoritesKey = "favoritePhotos"
-    static let lockPasswordHashKey = "lockPasswordHash"
-    static let lockMethodKey = "lockMethod"
+    static let favoritesKey = storageKey("favoritePhotos")
+    static let lockPasswordHashKey = storageKey("lockPasswordHash")
+    static let lockMethodKey = storageKey("lockMethod")
     static let favoritesCollectionID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
 
     /// Max pixel dimension for thumbnails used in widget export and image analysis.
@@ -66,8 +80,8 @@ enum ShoeboxKit {
     }
 
     /// Load saved collections from shared UserDefaults.
-    static func loadCollections() -> [PhotoCollection] {
-        guard let data = sharedDefaults.data(forKey: collectionsKey),
+    static func loadCollections(from defaults: UserDefaults = sharedDefaults) -> [PhotoCollection] {
+        guard let data = defaults.data(forKey: collectionsKey),
               let decoded = try? JSONDecoder().decode([PhotoCollection].self, from: data)
         else { return [] }
         return decoded
