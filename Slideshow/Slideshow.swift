@@ -26,7 +26,7 @@ struct SlideshowEntry: TimelineEntry {
     let totalPhotos: Int
     let focusPoint: CGPoint?
 
-    static func empty(collectionName: String = "Photos") -> SlideshowEntry {
+    static func empty(collectionName: String = "Images") -> SlideshowEntry {
         SlideshowEntry(
             date: Date(),
             imagePath: nil,
@@ -46,7 +46,7 @@ struct SlideshowProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SelectCollectionIntent, in context: Context) async -> SlideshowEntry {
-        .empty(collectionName: configuration.collection?.name ?? "Photos")
+        .empty(collectionName: configuration.collection?.name ?? "Images")
     }
 
     func timeline(for configuration: SelectCollectionIntent, in context: Context) async -> Timeline<SlideshowEntry> {
@@ -66,7 +66,7 @@ struct SlideshowProvider: AppIntentTimelineProvider {
                 collectionName = first.name
             } else {
                 collectionID = nil
-                collectionName = "Photos"
+                collectionName = "Images"
             }
         }
 
@@ -179,7 +179,7 @@ struct SlideshowEntryView : View {
                         Image(systemName: "photo.stack")
                             .font(.largeTitle)
                             .foregroundStyle(.secondary)
-                        Text("Open Shoebox to\nadd photos")
+                        Text("Open Shoebox to\nadd images")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
@@ -217,7 +217,7 @@ struct Slideshow: Widget {
                 .containerBackground(for: .widget) {}
         }
         .configurationDisplayName("Slideshow")
-        .description("Shows a rotating slideshow from a photo collection.")
+        .description("Shows a rotating slideshow from an image collection.")
         .supportedFamilies(
             [.systemSmall, .systemMedium, .systemLarge, .systemExtraLarge]
         )
@@ -233,7 +233,7 @@ struct Slideshow: Widget {
     SlideshowEntry.empty()
 }
 
-#Preview("Slideshow (photo)", as: .systemMedium) {
+#Preview("Slideshow (image)", as: .systemMedium) {
     Slideshow()
 } timeline: {
     SlideshowEntry(

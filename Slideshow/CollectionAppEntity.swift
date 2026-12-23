@@ -16,7 +16,7 @@ import AppIntents
 import Foundation
 
 struct CollectionAppEntity: AppEntity {
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Photo Collection"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Image Collection"
 
     static let defaultQuery = CollectionEntityQuery()
 

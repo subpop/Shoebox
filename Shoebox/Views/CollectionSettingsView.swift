@@ -58,7 +58,7 @@ struct CollectionSettingsView: View {
 
 #Preview("Collection Settings") {
     CollectionSettingsView(collection: PhotoCollection(
-        name: "Vacation Photos",
+        name: "Vacation Images",
         path: "/Users/demo/Pictures/Vacation",
         photoCount: 42
     ))

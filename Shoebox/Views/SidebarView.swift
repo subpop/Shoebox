@@ -336,7 +336,7 @@ struct SidebarRow: View {
                     .lineLimit(1)
                     .font(.body)
 
-                Text("^[\(count) photo](inflect: true)")
+                Text("^[\(count) image](inflect: true)")
                     .font(.caption)
                     .foregroundStyle(.tertiary)
             }
@@ -364,7 +364,7 @@ struct SidebarRow: View {
 }
 
 #Preview("Sidebar Row") {
-    SidebarRow(icon: "folder.fill", iconColor: .accentColor, title: "Vacation Photos", count: 42)
+    SidebarRow(icon: "folder.fill", iconColor: .accentColor, title: "Vacation Images", count: 42)
         .padding()
         .frame(width: 240)
 }

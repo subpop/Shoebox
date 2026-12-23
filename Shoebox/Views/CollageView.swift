@@ -14,9 +14,9 @@
 
 import SwiftUI
 
-/// A collage of photo thumbnails composited into a single cached image.
+/// A collage of image thumbnails composited into a single cached image.
 /// Uses SmartCropper focus points to align the most interesting part of
-/// each photo within its grid cell during compositing.
+/// each image within its grid cell during compositing.
 struct CollageView: View {
     let samples: [SamplePhoto]
     var gridSize: Int = 2

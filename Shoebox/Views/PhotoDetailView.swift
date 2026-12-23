@@ -433,7 +433,7 @@ struct PhotoDetailView: View {
             HStack {
                 Spacer()
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Photo Info")
+                    Text("Image Info")
                         .font(.headline)
                         .foregroundStyle(.primary)
 
@@ -591,7 +591,7 @@ private extension View {
     }
 }
 
-// MARK: - Photo Page
+// MARK: - Image Page
 
 private struct PhotoPageView: View {
     let photo: PhotoItem
@@ -744,7 +744,7 @@ struct OverlayCircleButton: View {
 
 // MARK: - Previews
 
-#Preview("Photo Detail") {
+#Preview("Image Detail") {
     let photos = [
         PhotoItem(url: URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails/Dome Light.heic")),
         PhotoItem(url: URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails/Dome Dark.heic")),

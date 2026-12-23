@@ -25,7 +25,7 @@ enum CollectionSortCriterion: String, CaseIterable, Codable {
         case .manual: "Manual"
         case .name: "Name"
         case .dateAdded: "Date Added"
-        case .photoCount: "Photo Count"
+        case .photoCount: "Image Count"
         }
     }
 

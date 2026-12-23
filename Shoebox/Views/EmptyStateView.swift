@@ -26,7 +26,7 @@ struct EmptyStateView: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(.secondary)
 
-            Text("Add a folder to start browsing your photos")
+            Text("Add a folder to start browsing your images")
                 .font(.title3)
                 .foregroundStyle(.tertiary)
 

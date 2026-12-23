@@ -104,7 +104,7 @@ extension Notification.Name {
     panel.canChooseDirectories = true
     panel.canChooseFiles = false
     panel.allowsMultipleSelection = false
-    panel.message = "Select a folder containing photos"
+    panel.message = "Select a folder containing images"
     panel.prompt = "Open"
     guard panel.runModal() == .OK else { return nil }
     return panel.url

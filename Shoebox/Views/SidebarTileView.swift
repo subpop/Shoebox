@@ -14,8 +14,8 @@
 
 import SwiftUI
 
-/// A square tile displaying a photo collage background with a collection's
-/// name and photo count overlaid. Used in the sidebar grid display mode.
+/// A square tile displaying an image collage background with a collection's
+/// name and image count overlaid. Used in the sidebar grid display mode.
 struct SidebarTileView: View {
     let title: String
     let count: Int
@@ -58,7 +58,7 @@ struct SidebarTileView: View {
                     .fontWeight(.semibold)
                     .lineLimit(1)
 
-                Text("^[\(count) photo](inflect: true)")
+                Text("^[\(count) image](inflect: true)")
                     .font(.caption2)
             }
             .foregroundColor(samples.isEmpty ? Color.primary : Color.white)
@@ -95,9 +95,9 @@ struct SidebarTileView: View {
 
 // MARK: - Previews
 
-#Preview("Tile - With Photos") {
+#Preview("Tile - With Images") {
     SidebarTileView(
-        title: "Vacation Photos",
+        title: "Vacation Images",
         count: 42,
         samples: [
             SamplePhoto(url: URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails/Dome Light.heic")),
@@ -111,7 +111,7 @@ struct SidebarTileView: View {
 
 #Preview("Tile - Selected") {
     SidebarTileView(
-        title: "Vacation Photos",
+        title: "Vacation Images",
         count: 42,
         samples: [
             SamplePhoto(url: URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails/Dome Light.heic")),

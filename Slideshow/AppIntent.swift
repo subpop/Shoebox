@@ -41,7 +41,7 @@ enum SlideshowInterval: String, AppEnum {
 
 struct SelectCollectionIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Select Collection"
-    static let description: IntentDescription = "Choose which photo collection to display."
+    static let description: IntentDescription = "Choose which image collection to display."
 
     @Parameter(title: "Collection")
     var collection: CollectionAppEntity?

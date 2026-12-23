@@ -41,9 +41,9 @@ struct PhotoGridView: View {
             if isLoading {
                 loadingView
             } else if photos.isEmpty && similaritySourceID != nil {
-                noSimilarPhotosView
+                noSimilarImagesView
             } else if photos.isEmpty {
-                noPhotosView
+                noImagesView
             } else {
                 gridContent
             }
@@ -57,7 +57,7 @@ struct PhotoGridView: View {
 
     private var toolbar: some View {
         HStack(spacing: 12) {
-            Text("^[\(photos.count) photo](inflect: true)")
+            Text("^[\(photos.count) image](inflect: true)")
                 .font(.callout)
                 .foregroundStyle(.secondary)
 
@@ -198,7 +198,7 @@ struct PhotoGridView: View {
         HStack(spacing: 8) {
             Image(systemName: "sparkle.magnifyingglass")
                 .foregroundStyle(.secondary)
-            Text("Showing similar photos")
+            Text("Showing similar images")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Spacer()
@@ -234,11 +234,11 @@ struct PhotoGridView: View {
 
     // MARK: - Empty States
 
-    private var noSimilarPhotosView: some View {
+    private var noSimilarImagesView: some View {
         PlaceholderView(
             icon: "sparkle.magnifyingglass",
-            title: "No similar photos found",
-            subtitle: "Try again after indexing completes, or with a different photo."
+            title: "No similar images found",
+            subtitle: "Try again after indexing completes, or with a different image."
         ) {
             Button("Clear") {
                 similaritySourceID = nil
@@ -250,17 +250,17 @@ struct PhotoGridView: View {
     private var loadingView: some View {
         VStack {
             Spacer()
-            ProgressView("Loading photos...")
+            ProgressView("Loading images...")
                 .progressViewStyle(.circular)
             Spacer()
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var noPhotosView: some View {
+    private var noImagesView: some View {
         PlaceholderView(
             icon: "photo.on.rectangle.angled",
-            title: "No photos found",
+            title: "No images found",
             subtitle: "This folder doesn't contain any supported image files."
         )
     }
@@ -366,7 +366,7 @@ private func samplePhotos(count: Int = 12) -> [PhotoItem] {
     ]
 }
 
-#Preview("Photo Grid") {
+#Preview("Image Grid") {
     PhotoGridView(
         photos: samplePhotos(),
         isLoading: false,
@@ -378,7 +378,7 @@ private func samplePhotos(count: Int = 12) -> [PhotoItem] {
     .frame(width: 800, height: 600)
 }
 
-#Preview("Photo Grid - Loading") {
+#Preview("Image Grid - Loading") {
     PhotoGridView(
         photos: [],
         isLoading: true,
@@ -390,7 +390,7 @@ private func samplePhotos(count: Int = 12) -> [PhotoItem] {
     .frame(width: 800, height: 600)
 }
 
-#Preview("Photo Grid - Empty") {
+#Preview("Image Grid - Empty") {
     PhotoGridView(
         photos: [],
         isLoading: false,
