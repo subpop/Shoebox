@@ -105,6 +105,7 @@ struct ContentView: View {
     private var navigationContent: some View {
         NavigationSplitView(columnVisibility: $columnVisibility) {
             SidebarView()
+                .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 380)
         } detail: {
             detailContent
                 .animation(.easeInOut(duration: 0.25), value: selectedPhoto != nil || showingSlideshow)
