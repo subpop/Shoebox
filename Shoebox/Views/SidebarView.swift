@@ -243,6 +243,15 @@ struct SidebarView: View {
                     .onTapGesture {
                         selection = collection.id
                     }
+                    .popover(
+                        isPresented: Binding(
+                            get: { settingsCollectionID == collection.id },
+                            set: { if !$0 { settingsCollectionID = nil } }
+                        ),
+                        arrowEdge: .trailing
+                    ) {
+                        CollectionSettingsView(collection: collection)
+                    }
                     .contextMenu {
                         collectionContextMenu(for: collection)
                     }
