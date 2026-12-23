@@ -23,6 +23,29 @@ struct CollectionSettingsView: View {
             Section {
                 Toggle("Include subfolders", isOn: $collection.recurseSubdirectories)
             }
+
+            Section {
+                Toggle("Automatic cover image", isOn: Binding(
+                    get: { collection.usesAutomaticCoverImage },
+                    set: { isAutomatic in
+                        collectionManager.setCoverImageID(
+                            nil,
+                            forCollectionID: collection.id,
+                            automatic: isAutomatic
+                        )
+                        collection.usesAutomaticCoverImage = isAutomatic
+                        if isAutomatic {
+                            collection.coverImageID = nil
+                        }
+                    }
+                ))
+
+                if !collection.usesAutomaticCoverImage && collection.coverImageID == nil {
+                    Text("Choose a cover image from the collection.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .formStyle(.grouped)
         .frame(width: 280)

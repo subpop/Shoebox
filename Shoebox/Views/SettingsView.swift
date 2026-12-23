@@ -34,6 +34,7 @@ private struct AppearanceSettingsSection: View {
     var body: some View {
         Section {
             HStack(spacing: 12) {
+                CollageOptionTile(gridSize: 1, selection: $collageGridSize)
                 CollageOptionTile(gridSize: 2, selection: $collageGridSize)
                 CollageOptionTile(gridSize: 3, selection: $collageGridSize)
             }
@@ -54,6 +55,10 @@ private struct CollageOptionTile: View {
         selection == gridSize
     }
 
+    private var optionTitle: Text {
+        Text("^[\(gridSize * gridSize) Image](inflect: true)")
+    }
+
     var body: some View {
         Button {
             selection = gridSize
@@ -68,7 +73,7 @@ private struct CollageOptionTile: View {
                             .fill(Color.accentColor.opacity(index.isMultiple(of: 2) ? 0.3 : 0.18))
                             .overlay {
                                 Image(systemName: "photo")
-                                    .font(.system(size: gridSize == 2 ? 20 : 13))
+                                    .font(.system(size: gridSize == 1 ? 28 : gridSize == 2 ? 20 : 13))
                                     .foregroundStyle(Color.accentColor)
                             }
                             .aspectRatio(1, contentMode: .fit)
@@ -76,7 +81,7 @@ private struct CollageOptionTile: View {
                 }
                 .frame(width: 116, height: 116)
 
-                Text("\(gridSize * gridSize) Images")
+                optionTitle
                     .font(.callout)
                     .foregroundStyle(.primary)
             }
@@ -93,7 +98,7 @@ private struct CollageOptionTile: View {
             .contentShape(RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(gridSize * gridSize) images")
+        .accessibilityLabel(optionTitle)
         .accessibilityHint("Use a \(gridSize) by \(gridSize) image collage")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

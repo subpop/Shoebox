@@ -117,6 +117,18 @@ struct PhotoGridView: View {
                         .overlay(alignment: .topTrailing) {
                             favoriteOverlay(for: photo)
                         }
+                        .overlay(alignment: .topLeading) {
+                            if collectionManager.selectedCollection?.coverImageID == photo.id {
+                                Image(systemName: "photo.fill")
+                                    .font(.callout)
+                                    .fontWeight(.bold)
+                                    .foregroundStyle(.white)
+                                    .shadow(color: .black.opacity(0.5), radius: 2, x: 0, y: 1)
+                                    .padding(6)
+                                    .accessibilityLabel("Cover Image")
+                                    .help("Cover Image")
+                            }
+                        }
                         .shadow(
                             color: .black.opacity(hoveredPhoto == photo ? 0.25 : 0.08),
                             radius: hoveredPhoto == photo ? 6 : 2
@@ -144,6 +156,12 @@ struct PhotoGridView: View {
                                 onFindSimilar?(photo.id)
                             } label: {
                                 Label("Find Similar", systemImage: "sparkle.magnifyingglass")
+                            }
+                            if let collection = collectionManager.selectedCollection {
+                                Button("Set as Cover Image") {
+                                    collectionManager.setCoverImageID(photo.id, forCollectionID: collection.id)
+                                }
+                                .disabled(collection.coverImageID == photo.id)
                             }
                             Divider()
                             Button {

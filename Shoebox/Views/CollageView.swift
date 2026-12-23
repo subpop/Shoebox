@@ -65,6 +65,17 @@ struct CollageView: View {
 
 // MARK: - Previews
 
+#Preview("Single Image") {
+    CollageView(
+        samples: [
+            SamplePhoto(url: URL(fileURLWithPath: "/System/Library/Desktop Pictures/.thumbnails/Big Sur Coastline.heic")),
+        ],
+        gridSize: 1
+    )
+    .frame(width: 200, height: 200)
+    .clipShape(RoundedRectangle(cornerRadius: 12))
+}
+
 #Preview("Collage 2x2") {
     CollageView(
         samples: [

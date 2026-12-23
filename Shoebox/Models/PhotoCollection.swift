@@ -23,6 +23,35 @@ struct PhotoCollection: Identifiable, Codable, Hashable {
     var photoCount: Int
     var recurseSubdirectories: Bool
     var isPasswordProtected: Bool
+    var coverImageID: String?
+    var usesAutomaticCoverImage: Bool
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case name
+        case path
+        case bookmarkData
+        case dateAdded
+        case photoCount
+        case recurseSubdirectories
+        case isPasswordProtected
+        case coverImageID
+        case usesAutomaticCoverImage
+    }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        path = try values.decode(String.self, forKey: .path)
+        bookmarkData = try values.decodeIfPresent(Data.self, forKey: .bookmarkData)
+        dateAdded = try values.decode(Date.self, forKey: .dateAdded)
+        photoCount = try values.decode(Int.self, forKey: .photoCount)
+        recurseSubdirectories = try values.decode(Bool.self, forKey: .recurseSubdirectories)
+        isPasswordProtected = try values.decode(Bool.self, forKey: .isPasswordProtected)
+        coverImageID = try values.decodeIfPresent(String.self, forKey: .coverImageID)
+        usesAutomaticCoverImage = try values.decodeIfPresent(Bool.self, forKey: .usesAutomaticCoverImage) ?? true
+    }
 
     init(
         id: UUID = UUID(),
@@ -31,7 +60,9 @@ struct PhotoCollection: Identifiable, Codable, Hashable {
         bookmarkData: Data? = nil,
         photoCount: Int = 0,
         recurseSubdirectories: Bool = false,
-        isPasswordProtected: Bool = false
+        isPasswordProtected: Bool = false,
+        coverImageID: String? = nil,
+        usesAutomaticCoverImage: Bool = true
     ) {
         self.id = id
         self.name = name
@@ -41,5 +72,7 @@ struct PhotoCollection: Identifiable, Codable, Hashable {
         self.photoCount = photoCount
         self.recurseSubdirectories = recurseSubdirectories
         self.isPasswordProtected = isPasswordProtected
+        self.coverImageID = coverImageID
+        self.usesAutomaticCoverImage = usesAutomaticCoverImage
     }
 }

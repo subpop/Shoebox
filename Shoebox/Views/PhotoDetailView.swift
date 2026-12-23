@@ -26,6 +26,7 @@ struct PhotoDetailView: View {
     let slideshowMode: Bool
     var onFindSimilar: ((String) -> Void)?
     @EnvironmentObject var favoritesManager: FavoritesManager
+    @EnvironmentObject var collectionManager: CollectionManager
 
     @State private var displayOrder: [PhotoItem]
     @State private var currentImage: NSImage?
@@ -174,6 +175,16 @@ struct PhotoDetailView: View {
                                 .foregroundStyle(favoritesManager.isFavorite(photo) ? .pink : .primary)
                         }
                         .help("Favorite")
+
+                        if let collection = collectionManager.selectedCollection {
+                            Button {
+                                collectionManager.setCoverImageID(photo.id, forCollectionID: collection.id)
+                            } label: {
+                                Label("Cover Image", systemImage: "photo")
+                            }
+                            .disabled(collection.coverImageID == photo.id)
+                            .help("Cover Image")
+                        }
 
                         ShareButton(url: photo.url)
                             .frame(width: 28, height: 22)

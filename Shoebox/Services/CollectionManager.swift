@@ -238,6 +238,26 @@ class CollectionManager: ObservableObject {
         }
     }
 
+    func setCoverImageID(
+        _ photoID: String?,
+        forCollectionID collectionID: UUID,
+        automatic: Bool? = nil
+    ) {
+        guard let index = collections.firstIndex(where: { $0.id == collectionID }) else { return }
+
+        // A nil image means automatic mode unless the caller explicitly requests
+        // manual mode while waiting for a gallery selection.
+        let usesAutomatic = automatic ?? (photoID == nil)
+        let coverImageID = usesAutomatic ? nil : photoID
+        guard collections[index].coverImageID != coverImageID ||
+                collections[index].usesAutomaticCoverImage != usesAutomatic else { return }
+
+        collections[index].coverImageID = coverImageID
+        collections[index].usesAutomaticCoverImage = usesAutomatic
+        CollectionThumbnailProvider.shared.invalidate(collectionID: collectionID)
+        saveCollections()
+    }
+
     // MARK: - URL Resolution & Security Scope
 
     func startAccessing(collection: PhotoCollection) -> URL? {

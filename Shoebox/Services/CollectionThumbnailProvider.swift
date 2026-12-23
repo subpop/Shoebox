@@ -76,7 +76,17 @@ class CollectionThumbnailProvider: ObservableObject {
             recursive: collection.recurseSubdirectories
         )
 
-        let sampleURLs = Self.spreadSample(from: allURLs, count: Self.maxSampleCount)
+        let sampleURLs: [URL]
+        if let coverImageID = collection.coverImageID,
+           let coverURL = allURLs.first(where: { $0.absoluteString == coverImageID }) {
+            let remainingURLs = allURLs.filter { $0 != coverURL }
+            sampleURLs = [coverURL] + Self.spreadSample(
+                from: remainingURLs,
+                count: Self.maxSampleCount - 1
+            )
+        } else {
+            sampleURLs = Self.spreadSample(from: allURLs, count: Self.maxSampleCount)
+        }
         let samples = sampleURLs.map { SamplePhoto(url: $0) }
 
         let entry = CacheEntry(samples: samples, photoCount: collection.photoCount)
