@@ -16,26 +16,93 @@ import SwiftUI
 
 struct SettingsView: View {
     var body: some View {
-        TabView {
-            GeneralSettingsTab()
-                .tabItem {
-                    Label("General", systemImage: "gearshape")
-                }
-
-            AdvancedSettingsTab()
-                .tabItem {
-                    Label("Advanced", systemImage: "gearshape.2")
-                }
+        Form {
+            AppearanceSettingsSection()
+            PrivacySettingsSection()
+            AdvancedSettingsSection()
         }
-        .frame(width: 400, height: 280)
+        .formStyle(.grouped)
+        .frame(width: 480, height: 520)
     }
 }
 
-// MARK: - General Tab
+// MARK: - Appearance
 
-private struct GeneralSettingsTab: View {
-    @EnvironmentObject var collectionManager: CollectionManager
+private struct AppearanceSettingsSection: View {
     @AppStorage("collageGridSize") private var collageGridSize = 2
+
+    var body: some View {
+        Section {
+            HStack(spacing: 12) {
+                CollageOptionTile(gridSize: 2, selection: $collageGridSize)
+                CollageOptionTile(gridSize: 3, selection: $collageGridSize)
+            }
+            .padding(.vertical, 4)
+        } header: {
+            Text("Appearance")
+        } footer: {
+            Text("Choose how many images appear in each collection collage.")
+        }
+    }
+}
+
+private struct CollageOptionTile: View {
+    let gridSize: Int
+    @Binding var selection: Int
+
+    private var isSelected: Bool {
+        selection == gridSize
+    }
+
+    var body: some View {
+        Button {
+            selection = gridSize
+        } label: {
+            VStack(spacing: 8) {
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: gridSize),
+                    spacing: 4
+                ) {
+                    ForEach(0..<(gridSize * gridSize), id: \.self) { index in
+                        RoundedRectangle(cornerRadius: 5)
+                            .fill(Color.accentColor.opacity(index.isMultiple(of: 2) ? 0.3 : 0.18))
+                            .overlay {
+                                Image(systemName: "photo")
+                                    .font(.system(size: gridSize == 2 ? 20 : 13))
+                                    .foregroundStyle(Color.accentColor)
+                            }
+                            .aspectRatio(1, contentMode: .fit)
+                    }
+                }
+                .frame(width: 116, height: 116)
+
+                Text("\(gridSize * gridSize) Images")
+                    .font(.callout)
+                    .foregroundStyle(.primary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(10)
+            .background {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isSelected ? Color.accentColor.opacity(0.08) : Color.clear)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: isSelected ? 2 : 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(gridSize * gridSize) images")
+        .accessibilityHint("Use a \(gridSize) by \(gridSize) image collage")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: - Privacy
+
+private struct PrivacySettingsSection: View {
+    @EnvironmentObject private var collectionManager: CollectionManager
     @State private var showSetPasswordSheet = false
 
     private var lockMethodBinding: Binding<LockMethod> {
@@ -46,38 +113,24 @@ private struct GeneralSettingsTab: View {
     }
 
     var body: some View {
-        Form {
-            Section("Sidebar Grid") {
-                Picker("Collage Style", selection: $collageGridSize) {
-                    Image(systemName: "square.grid.2x2")
-                        .accessibilityLabel("2 by 2 grid")
-                        .tag(2)
-                    Image(systemName: "square.grid.3x3")
-                        .accessibilityLabel("3 by 3 grid")
-                        .tag(3)
-                }
-                .pickerStyle(.radioGroup)
+        Section {
+            Picker("Lock collections with", selection: lockMethodBinding) {
+                Text("Login Password").tag(LockMethod.loginPassword)
+                Text("Custom Password").tag(LockMethod.customPassword)
             }
-            
-            Section("Lock Method") {
-                Picker(selection: lockMethodBinding) {
-                    Text("Use Login Password").tag(LockMethod.loginPassword)
-                    Text("Use Custom Password").tag(LockMethod.customPassword)
-                } label: {
-                    EmptyView()
-                }
-                .pickerStyle(.radioGroup)
-                .labelsHidden()
+            .pickerStyle(.radioGroup)
 
-                if collectionManager.lockMethod == .customPassword {
-                    Button(collectionManager.hasCustomPassword ? "Change Password…" : "Set Password…") {
-                        showSetPasswordSheet = true
-                    }
-                    .padding(.leading, 20)
+            if collectionManager.lockMethod == .customPassword {
+                Button(collectionManager.hasCustomPassword ? "Change Password…" : "Set Password…") {
+                    showSetPasswordSheet = true
                 }
+                .padding(.leading, 20)
             }
+        } header: {
+            Text("Privacy")
+        } footer: {
+            Text("Choose how password-protected collections are unlocked.")
         }
-        .formStyle(.grouped)
         .sheet(isPresented: $showSetPasswordSheet) {
             SetPasswordSheet { password in
                 collectionManager.setCustomPassword(password)
@@ -86,31 +139,30 @@ private struct GeneralSettingsTab: View {
     }
 }
 
-// MARK: - Advanced Tab
+// MARK: - Advanced
 
-private struct AdvancedSettingsTab: View {
+private struct AdvancedSettingsSection: View {
     @State private var showClearCacheConfirmation = false
 
     var body: some View {
-        Form {
-            Section("Cache") {
-                Button("Clear Cache\u{2026}") {
-                    showClearCacheConfirmation = true
-                }
-                .confirmationDialog(
-                    "Clear all cached thumbnails and image index data?",
-                    isPresented: $showClearCacheConfirmation,
-                    titleVisibility: .visible
-                ) {
-                    Button("Clear Cache", role: .destructive) {
-                        clearAllCaches()
-                    }
-                } message: {
-                    Text("Thumbnails and search index data will be regenerated as needed. This cannot be undone.")
-                }
+        Section {
+            Button("Clear Cache…") {
+                showClearCacheConfirmation = true
             }
+            .confirmationDialog(
+                "Clear all cached thumbnails and image index data?",
+                isPresented: $showClearCacheConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Clear Cache", role: .destructive) {
+                    clearAllCaches()
+                }
+            } message: {
+                Text("Thumbnails and search index data will be regenerated as needed. This cannot be undone.")
+            }
+        } header: {
+            Text("Advanced")
         }
-        .formStyle(.grouped)
     }
 
     private func clearAllCaches() {
