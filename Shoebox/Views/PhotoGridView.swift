@@ -26,14 +26,16 @@ struct PhotoGridView: View {
     @EnvironmentObject var collectionManager: CollectionManager
     @EnvironmentObject var favoritesManager: FavoritesManager
 
-    @State private var gridColumns = 5
+    @State private var gridItemSize = 100.0
     @State private var hoveredPhoto: PhotoItem?
 
     private var columns: [GridItem] {
-        Array(
-            repeating: GridItem(.flexible(), spacing: gridItemSpacing),
-            count: gridColumns
-        )
+        [
+            GridItem(
+                .adaptive(minimum: CGFloat(gridItemSize), maximum: CGFloat(gridItemSize)),
+                spacing: gridItemSpacing
+            )
+        ]
     }
 
     var body: some View {
@@ -79,14 +81,7 @@ struct PhotoGridView: View {
                 Image(systemName: "square.grid.3x3")
                     .foregroundStyle(.secondary)
                     .font(.caption)
-                Slider(
-                    value: Binding(
-                        get: { Double(14 - gridColumns) },
-                        set: { gridColumns = max(2, min(12, 14 - Int($0))) }
-                    ),
-                    in: 2...12,
-                    step: 1
-                )
+                Slider(value: $gridItemSize, in: 100...380)
                 .frame(width: 100)
                 Image(systemName: "square.grid.2x2")
                     .foregroundStyle(.secondary)
@@ -188,6 +183,7 @@ struct PhotoGridView: View {
                         }
                 }
             }
+            .animation(.easeInOut(duration: 0.2), value: gridItemSize)
             .padding(12)
         }
     }
