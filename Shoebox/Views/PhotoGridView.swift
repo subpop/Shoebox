@@ -26,7 +26,7 @@ struct PhotoGridView: View {
     @EnvironmentObject var collectionManager: CollectionManager
     @EnvironmentObject var favoritesManager: FavoritesManager
 
-    @State private var gridItemSize = 100.0
+    @AppStorage("photoGridItemSize") private var gridItemSize = 200.0
     @State private var hoveredPhoto: PhotoItem?
 
     private var columns: [GridItem] {
